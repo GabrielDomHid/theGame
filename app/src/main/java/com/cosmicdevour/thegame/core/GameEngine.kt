@@ -1,37 +1,22 @@
 package com.cosmicdevour.thegame.core
 
-import com.cosmicdevour.thegame.core.model.Laser
-import com.cosmicdevour.thegame.core.model.Planet
-import com.cosmicdevour.thegame.core.model.PlayerData
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import com.cosmicdevour.thegame.core.model.*
+import com.cosmicdevour.thegame.utils.Constants
+import kotlinx.coroutines.*
 import java.math.BigInteger
 
 /**
  * Orquestador central del juego (Game Loop).
- * Coordina [PlanetSystem], [LaserSystem], [PrestigeSystem] y [CurrencyManager].
- *
- * Corre un ticker cada [TICK_INTERVAL_MS] milisegundos en una coroutine.
+ * Corre un ticker cada [Constants.TICK_INTERVAL_MS] ms.
  * La UI observa [onStateChanged] para actualizarse.
- *
- * NO tiene dependencias de Android Framework — solo Kotlin puro + coroutines.
  */
 class GameEngine(
-    private val planetSystem: PlanetSystem   = PlanetSystem(),
-    private val laserSystem: LaserSystem     = LaserSystem(),
-    private val prestigeSystem: PrestigeSystem = PrestigeSystem(),
+    private val planetSystem:    PlanetSystem    = PlanetSystem(),
+    private val laserSystem:     LaserSystem     = LaserSystem(),
+    private val prestigeSystem:  PrestigeSystem  = PrestigeSystem(),
     private val currencyManager: CurrencyManager = CurrencyManager()
 ) {
-    companion object {
-        const val TICK_INTERVAL_MS = 100L   // 10 ticks por segundo
-    }
-
-    // ── Estado observable ───────────────────────────────────────────────────
+    // ── Estado ──────────────────────────────────────────────────────────────
     var playerData: PlayerData = PlayerData()
         private set
     var planet: Planet = planetSystem.generateNextPlanet(0)
@@ -39,61 +24,73 @@ class GameEngine(
     var laser: Laser = Laser()
         private set
 
-    /** Callback para notificar cambios de estado a la capa de UI/ViewModel. */
-    var onStateChanged: ((PlayerData, Planet, Laser) -> Unit)? = null
-    /** Callback disparado cuando el planeta es destruido por completo. */
-    var onPlanetDestroyed: (() -> Unit)? = null
-    /** Callback disparado cuando se destruye una capa del planeta. */
-    var onLayerDestroyed: ((layerIndex: Int) -> Unit)? = null
+    // ── Callbacks para la UI/ViewModel ───────────────────────────────────────
+    var onStateChanged:      ((PlayerData, Planet, Laser) -> Unit)? = null
+    var onPlanetDestroyed:   (() -> Unit)?                          = null
+    var onLayerDestroyed:    ((layer: PlanetLayer) -> Unit)?        = null
+    var onOfflineProgress:   ((seconds: Long, coinsEarned: BigInteger) -> Unit)? = null
 
-    // ── Coroutine ───────────────────────────────────────────────────────────
-    private val engineScope  = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    // ── Coroutine ────────────────────────────────────────────────────────────
+    private val engineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private var tickJob: Job? = null
 
-    // ── Control del Game Loop ───────────────────────────────────────────────
+    // ── Control ──────────────────────────────────────────────────────────────
 
-    /** Inicia el game loop. Llamar desde onResume(). */
     fun start() {
         if (tickJob?.isActive == true) return
         tickJob = engineScope.launch {
             while (isActive) {
-                delay(TICK_INTERVAL_MS)
+                delay(Constants.TICK_INTERVAL_MS)
                 tick()
             }
         }
     }
 
-    /** Pausa el game loop. Llamar desde onPause(). */
     fun pause() {
         tickJob?.cancel()
         tickJob = null
+        // Guardar timestamp para calcular progreso offline al volver
+        playerData = playerData.copy(lastSyncTimestamp = System.currentTimeMillis())
     }
 
-    /** Carga el estado guardado (llamar al inicio de sesión). */
     fun loadState(data: PlayerData, savedPlanet: Planet, savedLaser: Laser) {
         playerData = data
         planet     = savedPlanet
         laser      = savedLaser
+        applyOfflineProgress()
         notifyState()
     }
 
     // ── Acciones del jugador ─────────────────────────────────────────────────
 
-    /** El jugador mantiene pulsada la pantalla → sobrecarga. */
-    fun onTouchDown() {
-        laser = laserSystem.startOvercharge(laser)
+    fun onTouchDown() { laser = laserSystem.startOvercharge(laser) }
+    fun onTouchUp()   { laser = laserSystem.stopOvercharge(laser) }
+
+    /** Intenta subir el nivel del láser. Devuelve true si tuvo éxito. */
+    fun upgradeLaser(): Boolean {
+        val cost = laserSystem.upgradeCost(laser)
+        val updated = currencyManager.spendCoins(playerData, cost) ?: return false
+        playerData = updated
+        laser = laserSystem.levelUp(laser)
+        notifyState()
+        return true
     }
 
-    /** El jugador suelta la pantalla → fin de sobrecarga. */
-    fun onTouchUp() {
-        laser = laserSystem.stopOvercharge(laser)
-    }
-
-    /** Ejecutar el prestigio (el backend debe validarlo antes de modificar gemas). */
     fun performPrestige() {
         if (!prestigeSystem.canPrestige(planet.isDestroyed)) return
         playerData = prestigeSystem.applyPrestige(playerData)
         planet     = planetSystem.generateNextPlanet(playerData.currentPlanetLevel)
+        notifyState()
+    }
+
+    /** Aplica el boost de anuncio recompensado al láser. */
+    fun applyAdBoost() {
+        laser = laserSystem.applyAdBoost(
+            laser,
+            boostMultiplier = Constants.AD_BOOST_MULTIPLIER,
+            durationMs      = Constants.AD_BOOST_DURATION_MS,
+            nowMs           = System.currentTimeMillis()
+        )
         notifyState()
     }
 
@@ -102,44 +99,54 @@ class GameEngine(
     private fun tick() {
         if (planet.isDestroyed) return
 
-        val prevLayerIndex = planet.currentLayerIndex
+        val nowMs = System.currentTimeMillis()
 
-        // DPS × fracción de segundo (TICK_INTERVAL_MS / 1000)
+        // Expirar boost de anuncio si procede
+        laser = laserSystem.tickAdBoost(laser, nowMs)
+
+        // Calcular daño proporcional al intervalo del tick
         val damageThisTick = laser.effectiveDps()
-            .multiply(BigInteger.valueOf(TICK_INTERVAL_MS))
+            .multiply(BigInteger.valueOf(Constants.TICK_INTERVAL_MS))
             .divide(BigInteger.valueOf(1_000))
             .coerceAtLeast(BigInteger.ONE)
 
-        val (newPlanet, rawCoins) = planetSystem.applyDamage(planet, damageThisTick)
+        val (newPlanet, rawCoins, destroyedLayer) = planetSystem.applyDamage(planet, damageThisTick)
         planet = newPlanet
 
-        // Aplicar multiplicador de prestigio a las monedas
-        val multipliedCoins = prestigeSystem.applyMultiplier(rawCoins, playerData)
-        playerData = currencyManager.addCoins(playerData, multipliedCoins)
+        val earned = prestigeSystem.applyMultiplier(rawCoins, playerData)
+        if (earned > BigInteger.ZERO) playerData = currencyManager.addCoins(playerData, earned)
 
-        // Notificar eventos
-        if (planet.currentLayerIndex != prevLayerIndex) {
-            onLayerDestroyed?.invoke(prevLayerIndex)
-        }
+        if (destroyedLayer != null) onLayerDestroyed?.invoke(destroyedLayer)
+
         if (planet.isDestroyed) {
-            playerData = currencyManager.addCoins(
-                playerData,
-                prestigeSystem.applyMultiplier(
-                    BigInteger.valueOf(com.cosmicdevour.thegame.utils.Constants.COINS_PER_PLANET_DESTROY),
-                    playerData
-                )
+            val bonus = prestigeSystem.applyMultiplier(
+                BigInteger.valueOf(Constants.COINS_PER_PLANET_DESTROY), playerData
             )
+            playerData = currencyManager.addCoins(playerData, bonus)
             onPlanetDestroyed?.invoke()
         }
 
         notifyState()
     }
 
-    private fun notifyState() {
-        onStateChanged?.invoke(playerData, planet, laser)
+    // ── Progreso offline ─────────────────────────────────────────────────────
+
+    private fun applyOfflineProgress() {
+        val lastSync = playerData.lastSyncTimestamp
+        if (lastSync == 0L) return
+        val offlineSec = (System.currentTimeMillis() - lastSync) / 1_000L
+        if (offlineSec < 10) return  // menos de 10 s → no aplica
+
+        val offlineDmg   = planetSystem.calculateOfflineDamage(laser.effectiveDps(), offlineSec)
+        val (newPlanet, rawCoins, _) = planetSystem.applyDamage(planet, offlineDmg)
+        planet           = newPlanet
+        val earned       = prestigeSystem.applyMultiplier(rawCoins, playerData)
+        playerData       = currencyManager.addCoins(playerData, earned)
+
+        onOfflineProgress?.invoke(offlineSec, earned)
     }
+
+    private fun notifyState() = onStateChanged?.invoke(playerData, planet, laser)
 }
 
-private fun BigInteger.coerceAtLeast(min: BigInteger): BigInteger =
-    if (this >= min) this else min
-
+private fun BigInteger.coerceAtLeast(min: BigInteger): BigInteger = if (this >= min) this else min

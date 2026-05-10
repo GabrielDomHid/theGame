@@ -17,6 +17,10 @@ object Constants {
     /** Multiplicador de vida por cada nivel de prestigio. */
     val PLANET_HEALTH_PRESTIGE_MULTIPLIER: BigInteger = BigInteger.valueOf(10)
 
+    // ── Progreso Offline ──────────────────────────────────────────────────
+    /** Máximo de segundos offline que se recompensan (12 horas). */
+    const val MAX_OFFLINE_SECONDS = 12L * 3_600L
+
     // ── Láser ─────────────────────────────────────────────────────────────
     val BASE_LASER_DPS: BigInteger = BigInteger.valueOf(10)
     const val OVERCHARGE_MULTIPLIER = 2.0f
@@ -43,10 +47,12 @@ object Constants {
 
     // ── Monetización ──────────────────────────────────────────────────────
     const val AD_BOOST_MULTIPLIER       = 2.0f
-    const val AD_BOOST_DURATION_SEC     = 5 * 60  // 5 minutos
+    const val AD_BOOST_DURATION_MS      = 5L * 60L * 1_000L   // 5 minutos en ms
     const val SKU_GEMS_SMALL            = "gems_100"
     const val SKU_GEMS_MEDIUM           = "gems_500"
     const val SKU_GEMS_LARGE            = "gems_2000"
     const val SKU_NO_ADS                = "remove_ads"
-}
 
+    // ── Game Loop ──────────────────────────────────────────────────────────
+    const val TICK_INTERVAL_MS = 100L  // 10 ticks/s
+}

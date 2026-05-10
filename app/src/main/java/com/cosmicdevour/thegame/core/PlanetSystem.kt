@@ -1,9 +1,6 @@
 package com.cosmicdevour.thegame.core
 
-import com.cosmicdevour.thegame.core.model.Planet
-import com.cosmicdevour.thegame.core.model.PlanetBiome
-import com.cosmicdevour.thegame.core.model.PlanetLayer
-import com.cosmicdevour.thegame.core.model.PlayerData
+import com.cosmicdevour.thegame.core.model.*
 import com.cosmicdevour.thegame.utils.Constants
 import java.math.BigInteger
 
@@ -18,50 +15,61 @@ import java.math.BigInteger
 class PlanetSystem {
 
     /**
-     * Aplica [damage] al [planet] y devuelve el resultado.
-     * @return Pair(planetActualizado, monedas ganadas en el tick)
+     * Aplica [damage] al planeta capa por capa.
+     * @return Triple(planetActualizado, monedasGanadas, capaDestruida?)
      */
-    fun applyDamage(planet: Planet, damage: BigInteger): Pair<Planet, BigInteger> {
-        var coinsEarned = BigInteger.ZERO
-        var newHealth = planet.currentHealth - damage
+    fun applyDamage(
+        planet: Planet,
+        damage: BigInteger
+    ): Triple<Planet, BigInteger, PlanetLayer?> {
+        if (planet.isDestroyed) return Triple(planet, BigInteger.ZERO, null)
+
+        var newHealth = (planet.currentHealth - damage).coerceAtLeast(BigInteger.ZERO)
         var layerIndex = planet.currentLayerIndex
+        var destroyedLayer: PlanetLayer? = null
+        var coinsEarned = BigInteger.ZERO
 
-        // Detectar paso de capa
-        val layerHealth = planet.totalHealth / BigInteger.valueOf(planet.layers.size.toLong())
-        val layerThreshold = layerHealth * BigInteger.valueOf(
-            (planet.layers.size - layerIndex - 1).toLong()
-        )
-
-        if (newHealth <= layerThreshold && layerIndex < planet.layers.size - 1) {
+        // Detectar si cruzamos el umbral de la capa actual
+        val layerEnd = planet.currentLayerEndHealth
+        if (newHealth <= layerEnd && layerIndex < planet.layers.size - 1) {
+            destroyedLayer = planet.layers[layerIndex]
             layerIndex++
-            coinsEarned += BigInteger.valueOf(Constants.COINS_PER_LAYER)
+            coinsEarned = BigInteger.valueOf(Constants.COINS_PER_LAYER)
         }
 
-        newHealth = newHealth.coerceAtLeast(BigInteger.ZERO)
-
-        return Pair(
+        return Triple(
             planet.copy(currentHealth = newHealth, currentLayerIndex = layerIndex),
-            coinsEarned
+            coinsEarned,
+            destroyedLayer
         )
     }
 
     /**
-     * Genera el planeta para el siguiente ciclo de prestigio.
-     * La vida escala exponencialmente: BASE * MULTIPLIER^prestigeLevel
+     * Genera el planeta para el siguiente ciclo.
+     * Salud: BASE * MULTIPLIER ^ prestigeLevel
      */
     fun generateNextPlanet(prestigeLevel: Int): Planet {
         val health = Constants.BASE_PLANET_HEALTH.multiply(
             Constants.PLANET_HEALTH_PRESTIGE_MULTIPLIER.pow(prestigeLevel)
         )
-        val biome = PlanetBiome.entries.random()
         return Planet(
-            biome = biome,
-            prestigeLevel = prestigeLevel,
-            totalHealth = health,
-            currentHealth = health,
-            layers = listOf(PlanetLayer.CRUST, PlanetLayer.MANTLE, PlanetLayer.CORE),
+            biome            = PlanetBiome.entries.random(),
+            prestigeLevel    = prestigeLevel,
+            totalHealth      = health,
+            currentHealth    = health,
+            layers           = listOf(PlanetLayer.CRUST, PlanetLayer.MANTLE, PlanetLayer.CORE),
             currentLayerIndex = 0
         )
+    }
+
+    /**
+     * Calcula el progreso offline: daño acumulado durante [offlineSeconds] segundos.
+     * Se limita a un máximo de [Constants.MAX_OFFLINE_SECONDS] para evitar abusos.
+     */
+    fun calculateOfflineDamage(dps: BigInteger, offlineSeconds: Long): BigInteger {
+        val cappedSeconds = offlineSeconds.coerceAtMost(Constants.MAX_OFFLINE_SECONDS)
+        // El juego solo aplica el 50% del DPS en offline (incentivo a estar activo)
+        return dps.multiply(BigInteger.valueOf(cappedSeconds)).divide(BigInteger.TWO)
     }
 }
 
@@ -69,3 +77,4 @@ class PlanetSystem {
 private fun BigInteger.coerceAtLeast(min: BigInteger): BigInteger =
     if (this >= min) this else min
 
+private val BigInteger.Companion.TWO get() = BigInteger.valueOf(2)

@@ -8,13 +8,16 @@ import com.cosmicdevour.thegame.backend.AuthManager
 import com.cosmicdevour.thegame.backend.CloudFunctionManager
 import com.cosmicdevour.thegame.backend.SaveDataManager
 import com.cosmicdevour.thegame.core.GameEngine
+import com.cosmicdevour.thegame.core.PlanetSystem
 import com.cosmicdevour.thegame.core.model.Laser
 import com.cosmicdevour.thegame.core.model.Planet
+import com.cosmicdevour.thegame.core.model.PlanetLayer
 import com.cosmicdevour.thegame.core.model.PlayerData
 import com.cosmicdevour.thegame.utils.Constants
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.math.BigInteger
 
 /**
  * ViewModel principal del juego.
@@ -30,24 +33,35 @@ class GameViewModel : ViewModel() {
     private val cloudFn     = CloudFunctionManager()
 
     // ── LiveData observable por la UI ────────────────────────────────────────
-    private val _playerData = MutableLiveData<PlayerData>()
+    private val _playerData      = MutableLiveData<PlayerData>()
     val playerData: LiveData<PlayerData> = _playerData
 
-    private val _planet = MutableLiveData<Planet>()
+    private val _planet          = MutableLiveData<Planet>()
     val planet: LiveData<Planet> = _planet
 
-    private val _laser = MutableLiveData<Laser>()
-    val laser: LiveData<Laser> = _laser
+    private val _laser           = MutableLiveData<Laser>()
+    val laser: LiveData<Laser>   = _laser
 
-    private val _events = MutableLiveData<GameEvent>()
+    private val _events          = MutableLiveData<GameEvent>()
     val events: LiveData<GameEvent> = _events
+
+    private val _upgradeCost     = MutableLiveData<BigInteger>()
+    val upgradeCost: LiveData<BigInteger> = _upgradeCost
 
     // ── Inicialización ───────────────────────────────────────────────────────
 
     init {
-        engine.onStateChanged    = { pd, pl, ls -> updateState(pd, pl, ls) }
+        engine.onStateChanged    = { pd, pl, ls ->
+            _playerData.postValue(pd)
+            _planet.postValue(pl)
+            _laser.postValue(ls)
+            _upgradeCost.postValue(ls.upgradeCost())
+        }
         engine.onPlanetDestroyed = { _events.postValue(GameEvent.PlanetDestroyed) }
-        engine.onLayerDestroyed  = { idx -> _events.postValue(GameEvent.LayerDestroyed(idx)) }
+        engine.onLayerDestroyed  = { layer -> _events.postValue(GameEvent.LayerDestroyed(layer)) }
+        engine.onOfflineProgress = { secs, coins ->
+            _events.postValue(GameEvent.OfflineProgress(secs, coins))
+        }
         initSession()
     }
 
@@ -60,9 +74,8 @@ class GameViewModel : ViewModel() {
             // 2. Cargar datos del backend
             val saved = saveManager.loadProgress()
             if (saved != null) {
-                val planet = com.cosmicdevour.thegame.core.PlanetSystem()
-                    .generateNextPlanet(saved.currentPlanetLevel)
-                engine.loadState(saved, planet, Laser())
+                val savedPlanet = PlanetSystem().generateNextPlanet(saved.currentPlanetLevel)
+                engine.loadState(saved, savedPlanet, Laser())
             }
             // 3. Iniciar sync periódico
             startPeriodicSync()
@@ -76,15 +89,19 @@ class GameViewModel : ViewModel() {
     fun onTouchDown()  = engine.onTouchDown()
     fun onTouchUp()    = engine.onTouchUp()
 
+    fun upgradeLaser() {
+        val success = engine.upgradeLaser()
+        if (!success) _events.value = GameEvent.NotEnoughCoins
+    }
+
     fun performPrestige() {
         viewModelScope.launch {
             val confirmed = cloudFn.confirmPrestige()
-            if (confirmed) {
-                engine.performPrestige()
-                saveProgress()
-            }
+            if (confirmed) { engine.performPrestige(); saveProgress() }
         }
     }
+
+    fun applyAdBoost() = engine.applyAdBoost()
 
     // ── Persistencia ──────────────────────────────────────────────────────────
 
@@ -102,20 +119,13 @@ class GameViewModel : ViewModel() {
             }
         }
     }
-
-    // ── Privado ───────────────────────────────────────────────────────────────
-
-    private fun updateState(pd: PlayerData, pl: Planet, ls: Laser) {
-        _playerData.postValue(pd)
-        _planet.postValue(pl)
-        _laser.postValue(ls)
-    }
 }
 
 /** Eventos únicos de la UI (no se repiten al rotar pantalla). */
 sealed class GameEvent {
     object PlanetDestroyed : GameEvent()
-    data class LayerDestroyed(val layerIndex: Int) : GameEvent()
+    object NotEnoughCoins  : GameEvent()
+    data class LayerDestroyed(val layer: PlanetLayer) : GameEvent()
     data class GeodeFound(val rarity: String) : GameEvent()
+    data class OfflineProgress(val seconds: Long, val coinsEarned: BigInteger) : GameEvent()
 }
-
