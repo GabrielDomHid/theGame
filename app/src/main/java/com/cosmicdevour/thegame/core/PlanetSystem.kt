@@ -69,12 +69,10 @@ class PlanetSystem {
     fun calculateOfflineDamage(dps: BigInteger, offlineSeconds: Long): BigInteger {
         val cappedSeconds = offlineSeconds.coerceAtMost(Constants.MAX_OFFLINE_SECONDS)
         // El juego solo aplica el 50% del DPS en offline (incentivo a estar activo)
-        return dps.multiply(BigInteger.valueOf(cappedSeconds)).divide(BigInteger.TWO)
+        return dps.multiply(BigInteger.valueOf(cappedSeconds)).divide(BigInteger.valueOf(2))
     }
 }
 
 /** Extiende BigInteger con coerceAtLeast para legibilidad. */
 private fun BigInteger.coerceAtLeast(min: BigInteger): BigInteger =
     if (this >= min) this else min
-
-private val BigInteger.Companion.TWO get() = BigInteger.valueOf(2)
