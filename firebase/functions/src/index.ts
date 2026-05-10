@@ -75,7 +75,7 @@ export const openGeode = functions.https.onCall(async (data, context) => {
   await db.runTransaction(async (t) => {
     t.update(geodeRef, { isOpen: true });
     t.set(
-      db.collection("Inventory").doc(uid).collection("items").doc(item.itemId),
+      db.collection("Inventory").doc(uid).collection("items").doc(item.itemId as string),
       item
     );
   });
