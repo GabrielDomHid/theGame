@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardBackgroundColor="#1A1A2E"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12dp">
+
+        <!-- Icono geoda -->
+        <TextView android:id="@+id/tv_geode_icon"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:text="🪨" android:textSize="28sp" android:gravity="center"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+        <!-- Rareza -->
+        <TextView android:id="@+id/tv_geode_rarity"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:text="COMÚN" android:textSize="16sp" android:textStyle="bold"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tv_geode_icon"
+            app:layout_constraintEnd_toStartOf="@+id/btn_skip_timer"
+            android:layout_marginStart="12dp" />
+
+        <!-- Timer -->
+        <TextView android:id="@+id/tv_geode_timer"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:text="03:00:00" android:textColor="@color/geode_timer_bar"
+            android:textSize="14sp"
+            app:layout_constraintTop_toBottomOf="@id/tv_geode_rarity"
+            app:layout_constraintStart_toEndOf="@id/tv_geode_icon"
+            app:layout_constraintEnd_toStartOf="@id/btn_skip_timer"
+            android:layout_marginStart="12dp" android:layout_marginTop="4dp" />
+
+        <!-- Botón saltar timer (gemas) -->
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_skip_timer"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="💎 Saltar" android:textSize="11sp"
+            android:backgroundTint="@color/cosmic_purple"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@+id/btn_open_geode" />
+
+        <!-- Botón abrir geoda -->
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_open_geode"
+            android:layout_width="5dp" android:layout_height="wrap_content"
+            android:text="Abrir" android:textSize="11sp"
+            android:backgroundTint="@color/laser_gold"
+            android:textColor="@color/black"
+            app:layout_constraintTop_toBottomOf="@id/btn_skip_timer"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.cardview.widget.CardView>
+

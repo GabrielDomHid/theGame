@@ -1,29 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bg_space"
-    android:gravity="center"
-    android:padding="24dp">
+    android:background="@color/bg_space">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="🪨 Inventario de Geodas"
-        android:textColor="@color/white"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+    <TextView android:id="@+id/tv_empty_geodes"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="🪨 No tienes geodas.\nDestruye capas del planeta para encontrarlas."
+        android:textColor="@color/laser_gold" android:textSize="15sp"
+        android:gravity="center" android:visibility="visible" />
 
-    <!-- TODO Fase 5: RecyclerView de geodas -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Las geodas aparecerán aquí (Fase 5)"
-        android:textColor="@color/laser_gold"
-        android:textSize="14sp"
-        android:layout_marginTop="16dp" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_geodes"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:clipToPadding="false" android:padding="8dp" />
 
-</LinearLayout>
-
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
