@@ -58,8 +58,12 @@ class GameFragment : Fragment() {
         viewModel.planet.observe(viewLifecycleOwner) { planet ->
             binding.progressLayerHealth.progress = (planet.layerHealthPercent() * 1000).toInt()
             binding.tvPlanetLayer.text  = planet.currentLayer.displayName.uppercase()
-            binding.tvBiome.text        = planet.biome.displayName
+            binding.tvBiome.text        = "${planet.biome.displayName} · Nv.${planet.prestigeLevel}"
             binding.btnPrestige.visibility = if (planet.isDestroyed) View.VISIBLE else View.GONE
+            // Colorear la barra según la capa actual
+            val layerColor = android.graphics.Color.parseColor(planet.currentLayer.colorHex)
+            binding.progressLayerHealth.progressTintList =
+                android.content.res.ColorStateList.valueOf(layerColor)
         }
         viewModel.laser.observe(viewLifecycleOwner) { laser ->
             binding.tvLaserDps.text = "DPS: ${BigNumberFormatter.format(laser.effectiveDps())}" +
@@ -101,12 +105,8 @@ class GameFragment : Fragment() {
     }
 
     private fun showPrestigeDialog() {
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle(getString(R.string.label_prestige_confirm))
-            .setMessage(getString(R.string.msg_prestige_warning))
-            .setPositiveButton(getString(R.string.btn_confirm)) { _, _ -> viewModel.performPrestige() }
-            .setNegativeButton(getString(R.string.btn_cancel), null)
-            .show()
+        com.cosmicdevour.thegame.ui.dialog.PrestigeDialogFragment.newInstance()
+            .show(childFragmentManager, com.cosmicdevour.thegame.ui.dialog.PrestigeDialogFragment.TAG)
     }
 
     // ── Efectos visuales ─────────────────────────────────────────────────────
@@ -122,3 +122,4 @@ class GameFragment : Fragment() {
         Snackbar.make(binding.root, "💥 $layerName destruida", Snackbar.LENGTH_SHORT).show()
     }
 }
+

@@ -5,44 +5,56 @@ import com.cosmicdevour.thegame.utils.Constants
 import java.math.BigInteger
 
 /**
- * Gestiona toda la lógica del sistema de Prestigio.
- * Reglas:
- *  1. Solo se puede hacer prestigio al destruir el NÚCLEO del planeta.
- *  2. El jugador recibe 1 "Semilla Estelar" por prestigio (contabilizada en prestigeLevel).
- *  3. Las Monedas Cósmicas se resetean a 0.
- *  4. El multiplicador de ganancias se acumula: x100 por cada prestigio.
- *  5. El nivel del planeta se incrementa → la vida escala exponencialmente.
+ * Sistema de Prestigio — Reglas:
+ * 1. Solo se puede hacer prestigio cuando el planeta está destruido.
+ * 2. Cada prestigio otorga 1 Semilla Estelar (totalPrestigeCount++).
+ * 3. El multiplicador de ganancias se acumula: ×100 por cada prestigio.
+ * 4. Las Monedas Cósmicas se resetean a 0.
+ * 5. El nivel del planeta sube → vida escala 10× por nivel.
+ * 6. El nivel y lente del láser se CONSERVAN (no se pierden mejoras).
  */
 class PrestigeSystem {
 
     /**
-     * Ejecuta el prestigio a nivel cliente.
-     * El backend debe confirmar que el núcleo fue destruido antes de aceptar esta acción.
-     * @return [PlayerData] actualizado con el nuevo multiplicador y el reinicio de monedas.
+     * Aplica el prestigio y devuelve el nuevo [PlayerData].
+     * El backend debe confirmar antes de llamar esto (CloudFunctionManager.confirmPrestige).
      */
     fun applyPrestige(currentData: PlayerData): PlayerData {
         val newPrestigeCount   = currentData.totalPrestigeCount + 1
-        val newPrestigeLevel   = currentData.currentPlanetLevel + 1
+        val newPlanetLevel     = currentData.currentPlanetLevel + 1
         val newMultiplier      = currentData.prestigeMultiplier
             .multiply(Constants.PRESTIGE_COIN_MULTIPLIER)
 
         return currentData.copy(
-            cosmicCoins        = BigInteger.ZERO,          // resetear monedas
+            cosmicCoins        = BigInteger.ZERO,
             prestigeMultiplier = newMultiplier,
-            currentPlanetLevel = newPrestigeLevel,
+            currentPlanetLevel = newPlanetLevel,
             totalPrestigeCount = newPrestigeCount
         )
     }
 
     /**
-     * Aplica el multiplicador de prestigio a las monedas ganadas en un tick.
+     * Aplica el multiplicador de prestigio a las monedas brutas ganadas en un tick.
      */
     fun applyMultiplier(rawCoins: BigInteger, playerData: PlayerData): BigInteger =
         rawCoins.multiply(playerData.prestigeMultiplier)
 
-    /**
-     * Comprueba si el jugador puede hacer prestigio (el planeta debe estar destruido).
-     */
+    /** Comprueba si el jugador puede hacer prestigio. */
     fun canPrestige(planetDestroyed: Boolean): Boolean = planetDestroyed
-}
 
+    /**
+     * Proyección de cuántas monedas se ganarán por tick después del siguiente prestigio.
+     * Útil para mostrar en el diálogo de confirmación.
+     */
+    fun projectedCoinMultiplier(currentData: PlayerData): BigInteger =
+        currentData.prestigeMultiplier.multiply(Constants.PRESTIGE_COIN_MULTIPLIER)
+
+    /**
+     * Calcula la vida del planeta para el siguiente nivel de prestigio.
+     */
+    fun nextPlanetHealth(currentData: PlayerData): BigInteger =
+        Constants.BASE_PLANET_HEALTH.multiply(
+            Constants.PLANET_HEALTH_PRESTIGE_MULTIPLIER
+                .pow(currentData.currentPlanetLevel + 1)
+        )
+}
