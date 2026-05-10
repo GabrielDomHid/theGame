@@ -1,0 +1,25 @@
+# Android / Gradle
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.aar
+
+# Firebase (NUNCA subir google-services real)
+app/google-services.json
+
+# Secrets
+local.properties
+keystore.jks
+*.keystore
+
+# Tests
+*.hprof
+

@@ -1,0 +1,12 @@
+<resources>
+    <color name="cosmic_purple">#6A0DAD</color>
+    <color name="cosmic_purple_dark">#3D0070</color>
+    <color name="laser_gold">#FFD700</color>
+    <color name="bg_space">#050510</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="geode_timer_bar">#00E5FF</color>
+    <color name="planet_health_bar">#FF4444</color>
+    <color name="prestige_glow">#FF6F00</color>
+</resources>
+

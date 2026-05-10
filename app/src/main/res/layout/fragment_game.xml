@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_space"
+    android:padding="16dp">
+
+    <!-- Monedas Cósmicas -->
+    <TextView
+        android:id="@+id/tv_cosmic_coins"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0"
+        android:textColor="@color/laser_gold"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Multiplicador de prestigio -->
+    <TextView
+        android:id="@+id/tv_multiplier"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="x1"
+        android:textColor="@color/prestige_glow"
+        android:textSize="16sp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Bioma del planeta -->
+    <TextView
+        android:id="@+id/tv_biome"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="VOLCANIC"
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        app:layout_constraintTop_toBottomOf="@id/tv_cosmic_coins"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Barra de vida del planeta -->
+    <ProgressBar
+        android:id="@+id/progress_planet_health"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="0dp"
+        android:layout_height="20dp"
+        android:progressTint="@color/planet_health_bar"
+        android:max="100"
+        android:progress="100"
+        app:layout_constraintTop_toBottomOf="@id/tv_biome"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="8dp" />
+
+    <!-- Capa actual del planeta -->
+    <TextView
+        android:id="@+id/tv_planet_layer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="CRUST"
+        android:textColor="@color/white"
+        android:textSize="18sp"
+        app:layout_constraintTop_toBottomOf="@id/progress_planet_health"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="8dp" />
+
+    <!-- Área táctil del planeta (tap hold = sobrecarga) -->
+    <View
+        android:id="@+id/planet_touch_area"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:background="@drawable/ic_planet_placeholder"
+        app:layout_constraintTop_toBottomOf="@id/tv_planet_layer"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="24dp" />
+
+    <!-- DPS del láser -->
+    <TextView
+        android:id="@+id/tv_laser_dps"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="DPS: 10"
+        android:textColor="@color/geode_timer_bar"
+        android:textSize="16sp"
+        app:layout_constraintTop_toBottomOf="@id/planet_touch_area"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp" />
+
+    <!-- Nivel de prestigio -->
+    <TextView
+        android:id="@+id/tv_prestige_level"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Prestigio: 0"
+        android:textColor="@color/prestige_glow"
+        android:textSize="14sp"
+        app:layout_constraintTop_toBottomOf="@id/tv_laser_dps"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="8dp" />
+
+    <!-- Botón de Prestigio (visible solo cuando el planeta está destruido) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_prestige"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="⭐ PRESTIGIO"
+        android:textColor="@color/black"
+        android:backgroundTint="@color/prestige_glow"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="16dp" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+

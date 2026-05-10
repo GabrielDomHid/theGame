@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.DevouradorCosmico" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/cosmic_purple</item>
+        <item name="colorPrimaryVariant">@color/cosmic_purple_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/laser_gold</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="android:windowBackground">@color/bg_space</item>
+    </style>
+</resources>
+

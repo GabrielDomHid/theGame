@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Devorador Cósmico</string>
+    <string name="label_cosmic_coins">Monedas Cósmicas</string>
+    <string name="label_premium_gems">Gemas</string>
+    <string name="label_prestige">Prestigio</string>
+    <string name="label_laser_dps">DPS del Láser</string>
+    <string name="label_open_geode">Abrir Geoda</string>
+    <string name="label_skip_time">Saltar tiempo</string>
+    <string name="label_prestige_confirm">¿Realizar Prestigio?</string>
+    <string name="msg_prestige_warning">El planeta se reiniciará. Obtendrás una Semilla Estelar y un multiplicador x100.</string>
+    <string name="btn_confirm">Confirmar</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_watch_ad">Ver anuncio (x2 DPS)</string>
+    <string name="error_no_network">Sin conexión. El progreso se guardará localmente.</string>
+</resources>
+
