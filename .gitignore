@@ -1,26 +1,21 @@
-﻿# Android Studio / Gradle
-.gradle/
-build/
+.idea/
+*.iml
+/build/
 **/build/
-/local.properties
-/*.iml
-/.idea/
-*.keystore
-*.jks
-*.apk
-*.ap_
-/app/google-services.json
-/google-services.json
-/*.log
-.DS_Store
-# Kotlin / Java
-*.class
-*.jar
-*.war
-# Node / Firebase functions
-node_modules/
-firebase/functions/node_modules/
-firebase/functions/package-lock.json
-npm-debug.log
-# OS
+.gradle/
+/.gradle/
+local.properties
+*.hprof
+*.log
+*.tmp
+/.DS_Store
 Thumbs.db
+/.vscode/
+/.externalNativeBuild/
+captures/
+gradle-app.setting
+/.cxx/
+
+# Keep Gradle wrapper files
+!gradlew
+!gradlew.bat
