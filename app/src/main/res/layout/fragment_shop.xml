@@ -1,29 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bg_space"
-    android:gravity="center"
-    android:padding="24dp">
+    android:background="@color/bg_space">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="💎 Tienda"
-        android:textColor="@color/white"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:gravity="center_horizontal">
 
-    <!-- TODO Fase 6: paquetes IAP y botón de no-ads -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Las compras aparecerán aquí (Fase 6)"
-        android:textColor="@color/laser_gold"
-        android:textSize="14sp"
-        android:layout_marginTop="16dp" />
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="💎 Tienda" android:textColor="@color/white"
+            android:textSize="26sp" android:textStyle="bold"
+            android:layout_marginBottom="24dp"/>
 
-</LinearLayout>
+        <!-- ── Paquetes de Gemas ── -->
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Paquetes de Gemas" android:textColor="@color/laser_gold"
+            android:textSize="16sp" android:layout_marginBottom="12dp"/>
 
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_buy_gems_small"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="💎 100 Gemas — $0.99"
+            android:backgroundTint="@color/cosmic_purple"
+            android:layout_marginBottom="8dp"/>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_buy_gems_medium"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="💎💎 500 Gemas — $3.99 (mejor valor)"
+            android:backgroundTint="@color/cosmic_purple"
+            android:layout_marginBottom="8dp"/>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_buy_gems_large"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="💎💎💎 2000 Gemas — $9.99"
+            android:backgroundTint="@color/cosmic_purple"
+            android:layout_marginBottom="24dp"/>
+
+        <!-- ── Sin Anuncios ── -->
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_no_ads"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="🚫 ELIMINAR ANUNCIOS — $2.99"
+            android:backgroundTint="@color/prestige_glow"
+            android:textColor="@color/black"
+            android:layout_marginBottom="24dp"/>
+
+        <!-- ── Anuncio recompensado ── -->
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Gratis" android:textColor="@color/laser_gold"
+            android:textSize="16sp" android:layout_marginBottom="12dp"/>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_watch_ad_shop"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="📺 Ver Anuncio → ×2 DPS durante 5 min"
+            android:backgroundTint="@color/geode_timer_bar"
+            android:textColor="@color/black"/>
+
+        <!-- Spinner de carga -->
+        <ProgressBar android:id="@+id/progress_loading"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:indeterminateTint="@color/laser_gold"
+            android:visibility="gone"
+            android:layout_marginTop="16dp"/>
+
+    </LinearLayout>
+</ScrollView>
