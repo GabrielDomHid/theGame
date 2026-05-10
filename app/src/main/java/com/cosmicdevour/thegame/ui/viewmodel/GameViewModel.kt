@@ -74,8 +74,13 @@ class GameViewModel : ViewModel() {
             // 2. Cargar datos del backend
             val saved = saveManager.loadProgress()
             if (saved != null) {
-                val savedPlanet = PlanetSystem().generateNextPlanet(saved.currentPlanetLevel)
-                engine.loadState(saved, savedPlanet, Laser())
+                val (savedData, savedLaser) = saved
+                val savedPlanet = PlanetSystem().generateNextPlanet(savedData.currentPlanetLevel)
+                engine.loadState(savedData, savedPlanet, savedLaser)
+                // Actualizar perfil en Firestore
+                savedData.userId.takeIf { it.isNotBlank() }?.let {
+                    saveManager.upsertUserProfile(it, savedData.username)
+                }
             }
             // 3. Iniciar sync periódico
             startPeriodicSync()
@@ -107,7 +112,9 @@ class GameViewModel : ViewModel() {
 
     fun saveProgress() {
         viewModelScope.launch {
-            _playerData.value?.let { saveManager.saveProgress(it) }
+            val pd = _playerData.value ?: return@launch
+            val ls = _laser.value ?: return@launch
+            saveManager.saveProgress(pd, ls)
         }
     }
 
@@ -115,7 +122,9 @@ class GameViewModel : ViewModel() {
         viewModelScope.launch {
             while (isActive) {
                 delay(Constants.SYNC_INTERVAL_MS)
-                _playerData.value?.let { saveManager.saveProgress(it) }
+                val pd = _playerData.value ?: continue
+                val ls = _laser.value ?: continue
+                saveManager.saveProgress(pd, ls)
             }
         }
     }
@@ -129,3 +138,4 @@ sealed class GameEvent {
     data class GeodeFound(val rarity: String) : GameEvent()
     data class OfflineProgress(val seconds: Long, val coinsEarned: BigInteger) : GameEvent()
 }
+

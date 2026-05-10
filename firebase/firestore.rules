@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Perfil del usuario ──────────────────────────────────────────────────
+    match /Users/{userId} {
+      // Solo el propio usuario puede leer/escribir su perfil
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ── Datos de guardado ───────────────────────────────────────────────────
+    match /SaveData/{userId} {
+      allow read:  if request.auth != null && request.auth.uid == userId;
+
+      // El cliente puede escribir SOLO estos campos (nunca premiumGems)
+      allow write: if request.auth != null
+                   && request.auth.uid == userId
+                   && !("premiumGems" in request.resource.data)
+                   && validSaveData(request.resource.data);
+    }
+
+    // ── Inventario ──────────────────────────────────────────────────────────
+    match /Inventory/{userId}/items/{itemId} {
+      allow read:  if request.auth != null && request.auth.uid == userId;
+      // El inventario solo lo escribe el servidor (Cloud Functions)
+      allow write: if false;
+    }
+
+    // ── Función de validación ───────────────────────────────────────────────
+    function validSaveData(data) {
+      return data.keys().hasAll(['username', 'cosmicCoins', 'prestigeMultiplier',
+                                  'currentPlanetLevel', 'totalPrestigeCount',
+                                  'laserLevel', 'lensType', 'lastSyncTimestamp'])
+          // cosmicCoins y prestigeMultiplier son strings (BigInteger serializado)
+          && data.cosmicCoins is string
+          && data.prestigeMultiplier is string
+          // Niveles razonables (anti-cheat básico en reglas)
+          && data.currentPlanetLevel >= 1
+          && data.currentPlanetLevel <= 10000
+          && data.laserLevel >= 1
+          && data.laserLevel <= 1000;
+    }
+  }
+}
+
