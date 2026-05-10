@@ -1,25 +1,67 @@
-# Android / Gradle
-*.iml
+# ────────────────────────────────────────────────
+#  DEVORADOR CÓSMICO — .gitignore
+# ────────────────────────────────────────────────
+
+# ── Gradle ────────────────────────────────────────
 .gradle/
-/local.properties
-/.idea/
-.DS_Store
-/build/
-/captures
-.externalNativeBuild
-.cxx
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ── Android Studio / IntelliJ ────────────────────
+*.iml
+.idea/
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+*.orig
+
+# ── Archivos locales de máquina ──────────────────
+local.properties
+local.defaults.properties
+
+# ── Artefactos compilados ─────────────────────────
 *.apk
 *.aab
 *.aar
-
-# Firebase (NUNCA subir google-services real)
-app/google-services.json
-
-# Secrets
-local.properties
-keystore.jks
-*.keystore
-
-# Tests
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
 *.hprof
 
+# ── Firebase — NUNCA subir claves reales ─────────
+app/google-services.json
+# (subir google-services.json.example en su lugar)
+
+# ── Secretos / Keystores ─────────────────────────
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+release.properties
+
+# ── macOS ─────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ── Windows ───────────────────────────────────────
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ── Node (Cloud Functions Firebase) ──────────────
+functions/node_modules/
+functions/.env
+functions/.env.local
+
+# ── Cobertura / Reportes de test ──────────────────
+**/test-results/
+**/reports/
